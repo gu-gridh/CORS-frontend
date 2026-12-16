@@ -24,6 +24,7 @@ npm run dev
 ```
 src/
   App.vue        start page
+  components/    Vue components
   main.js        entry
   styles/
     tokens.css   CSS variables
