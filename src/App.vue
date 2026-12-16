@@ -1,5 +1,4 @@
 <script setup>
-import Timeline from './components/Timeline.vue'
 import logo from './assets/logo.png'
 </script>
 
@@ -12,7 +11,7 @@ import logo from './assets/logo.png'
   </header>
 
   <main class="home">
-    <Timeline />
+    <RouterView />
   </main>
 </template>
 
@@ -32,9 +31,5 @@ import logo from './assets/logo.png'
   max-width: var(--container-max);
   margin: 0 auto;
   padding: var(--space-8) var(--space-4);
-}
-
-h1 {
-  margin-bottom: var(--space-4);
 }
 </style>
