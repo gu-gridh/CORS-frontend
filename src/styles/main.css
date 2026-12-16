@@ -41,3 +41,9 @@ a {
 nav {
   font-family: var(--font-menu);
 }
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}

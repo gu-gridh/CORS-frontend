@@ -28,8 +28,8 @@ import logo from './assets/logo.png'
 }
 
 .home {
-  max-width: var(--container-max);
-  margin: 0 auto;
-  padding: var(--space-8) var(--space-4);
+  flex: 1;
+  display: flex;
+  min-height: 0;
 }
 </style>
