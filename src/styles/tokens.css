@@ -1,19 +1,32 @@
 :root {
+  /* Brand colors */
+  --color-blue: #3FA9F5;
+  --color-teal: #34E0C6;
+  --color-lavender: #D1D3FF;
+  --color-periwinkle: #99BBFF;
+  --color-gray: #666666;
+
+  /* Usage */
+  --color-primary: var(--color-blue);
+  --color-secondary: var(--color-teal);
+  --color-link: var(--color-blue);
+  --color-text: var(--color-gray);
+  --color-heading: #000000;
   --color-bg: #ffffff;
-  --color-surface: #f8fafc;
-  --color-border: #e2e8f0;
-  --color-text: #0f172a;
-  --color-text-muted: #475569;
-  --color-primary: #4f46e5;
+  --color-border: #e5e7eb;
 
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+  /* Fonts */
+  --font-menu: 'Montserrat', sans-serif;
+  --font-body: 'Source Sans 3', sans-serif;
+  --font-heading: 'Noto Serif TC', serif;
 
+  /* Font sizes */
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1.25rem;
   --text-xl: 2rem;
 
+  /* Spacing */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-4: 1rem;
