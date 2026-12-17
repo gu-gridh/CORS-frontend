@@ -1,0 +1,20 @@
+@font-face {
+  font-family: 'Montserrat';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/montserrat.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Serif TC';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/noto-serif-tc.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Source Sans 3';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/source-sans-3.woff2') format('woff2');
+}
