@@ -17,7 +17,7 @@ const emit = defineEmits(['select-event', 'select-survey'])
 const MAX_DAY = 280
 const DAY_TICKS = [1, ...Array.from({ length: MAX_DAY / 5 }, (_, i) => (i + 1) * 5)]
 
-const GRID_TOP = 60
+const GRID_TOP = 80
 const GRID_BOTTOM = 40
 const MIN_ROW_HEIGHT = 90
 
@@ -41,8 +41,9 @@ function onZoom() {
 const option = computed(() => ({
   textStyle: { fontFamily: "'Source Sans 3', sans-serif" },
   grid: { top: GRID_TOP, left: 20, right: 40, bottom: GRID_BOTTOM },
-  xAxis: {
+  xAxis: ['top', 'bottom'].map((position) => ({
     type: 'value',
+    position,
     min: 1,
     max: MAX_DAY,
     axisTick: { customValues: DAY_TICKS },
@@ -53,7 +54,7 @@ const option = computed(() => ({
       showMinLabel: true,
       fontSize: 10,
     },
-  },
+  })),
   yAxis: {
     type: 'category',
     data: props.surveys.map((s) => s.id),
@@ -63,6 +64,7 @@ const option = computed(() => ({
   dataZoom: [
     {
       type: 'slider',
+      xAxisIndex: [0, 1],
       top: 28,
       right: 40,
       width: 300,
@@ -77,7 +79,7 @@ const option = computed(() => ({
       handleSize: '120%',
       handleStyle: { color: '#ffffff', borderColor: '#cbd5e1' },
     },
-    { type: 'inside' },
+    { type: 'inside', xAxisIndex: [0, 1] },
   ],
   series: [
     ...props.surveys.map((s) => ({
@@ -153,6 +155,7 @@ function onClick(params) {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-width: none;
 }
 
 .content {
