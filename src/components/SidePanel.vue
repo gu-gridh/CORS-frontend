@@ -4,9 +4,8 @@ const emit = defineEmits(['close'])
 
 <template>
   <aside class="panel">
-    <button class="close" @click="emit('close')">×</button>
-    <span class="tag">SOM Survey 2023</span>
-    <h2>SOM Institute National Survey</h2>
+    <button class="close" aria-label="Close" @click="emit('close')">×</button>
+    <slot />
   </aside>
 </template>
 
@@ -15,6 +14,7 @@ const emit = defineEmits(['close'])
   position: fixed;
   top: var(--space-4);
   right: var(--space-4);
+  z-index: 10;
   width: 440px;
   padding: var(--space-4);
   background: var(--color-bg);
@@ -30,17 +30,5 @@ const emit = defineEmits(['close'])
   background: none;
   font-size: var(--text-lg);
   cursor: pointer;
-}
-
-.tag {
-  padding: 2px var(--space-2);
-  font-size: var(--text-sm);
-  background: color-mix(in srgb, var(--color-teal) 18%, white);
-  border-radius: 4px;
-}
-
-h2 {
-  margin-top: var(--space-2);
-  font-weight: 400;
 }
 </style>
