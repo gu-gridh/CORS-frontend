@@ -24,7 +24,6 @@ import logo from './assets/logo.png'
   align-items: center;
   gap: 28px;
   padding: 14px var(--space-8);
-  border-bottom: 1px solid var(--color-border);
 }
 
 .logo {
