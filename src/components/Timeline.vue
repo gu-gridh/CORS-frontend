@@ -291,6 +291,8 @@ function onClick(params) {
 
 .survey {
   display: grid;
+  /* animate left side so it doesn't feel so jerky */
+  transition: height 250ms ease-out;
   grid-template-columns: 1fr auto;
   align-content: start;
   align-items: center;
