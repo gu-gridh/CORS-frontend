@@ -5,6 +5,10 @@ import { CanvasRenderer } from 'echarts/renderers'
 import { LineChart, ScatterChart } from 'echarts/charts'
 import { GridComponent, DataZoomComponent } from 'echarts/components'
 import VChart from 'vue-echarts'
+import dotIcon from '@/assets/dot.svg'
+import diamondIcon from '@/assets/diamond.svg'
+import triangleIcon from '@/assets/triangle.svg'
+import crossIcon from '@/assets/cross.svg'
 
 use([CanvasRenderer, LineChart, ScatterChart, GridComponent, DataZoomComponent])
 
@@ -23,10 +27,10 @@ const MIN_ROW_HEIGHT = 90
 
 const LINE_COLOR = '#CFE3F7'
 const markers = {
-  invitation: { symbol: 'circle', color: '#2BB58A' },
-  mailing: { symbol: 'diamond', color: '#F39C12' },
-  reminder: { symbol: 'triangle', color: '#3FA9F5' },
-  fieldstop: { symbol: 'rect', color: '#D63DF0' },
+  invitation: { icon: dotIcon, size: [14, 14], color: '#36B58B' },
+  mailing: { icon: diamondIcon, size: [14, 14], color: '#ED9200' },
+  reminder: { icon: triangleIcon, size: [16, 14], color: '#4EA2E5' },
+  fieldstop: { icon: crossIcon, size: [11, 11], color: '#CC00FF' },
 }
 
 const chart = ref(null)
@@ -95,9 +99,9 @@ const option = computed(() => ({
     ...Object.entries(markers).map(([type, marker]) => ({
       type: 'scatter',
       z: 3,
-      symbol: marker.symbol,
-      symbolSize: 14,
-      itemStyle: { color: marker.color },
+      symbol: `image://${marker.icon}`,
+      symbolSize: marker.size,
+      itemStyle: { opacity: 1 },
       label: {
         show: true,
         position: 'bottom',
