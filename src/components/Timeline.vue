@@ -5,6 +5,7 @@ import { CanvasRenderer } from 'echarts/renderers'
 import { LineChart, ScatterChart } from 'echarts/charts'
 import { GridComponent, DataZoomComponent } from 'echarts/components'
 import VChart from 'vue-echarts'
+import Tooltip from './Tooltip.vue'
 import dotIcon from '@/assets/dot.svg'
 import diamondIcon from '@/assets/diamond.svg'
 import triangleIcon from '@/assets/triangle.svg'
@@ -47,6 +48,15 @@ const zoomRange = computed(() => zoom.value.map((p) => Math.round(1 + (p / 100) 
 function onZoom() {
   const { start, end } = chart.value.getOption().dataZoom[0]
   zoom.value = [start, end]
+  hovered.value = null
+}
+
+const hovered = ref(null)
+
+function onMouseOver(params) {
+  if (!params.data?.id) return
+  const [x, y] = chart.value.convertToPixel({ gridIndex: 0 }, params.value)
+  hovered.value = { x, y }
 }
 
 const timelineBox = ref(null)
@@ -223,7 +233,11 @@ function onClick(params) {
           <span>Day {{ zoomRange[0] }}</span>
           <span>Day {{ zoomRange[1] }}</span>
         </div>
-        <VChart v-if="size.width" ref="chart" :option="option" autoresize @click="onClick" @datazoom="onZoom" />
+        <VChart v-if="size.width" ref="chart" :option="option" autoresize @click="onClick" @datazoom="onZoom"
+          @mouseover="onMouseOver" @mouseout="hovered = null" />
+        <!-- Hardcoded text for every marker -->
+        <Tooltip v-if="hovered" :x="hovered.x" :y="hovered.y" title="Notification card"
+          detail="Day 1 · 2023.09.11 · Invitation · Postal" />
       </div>
     </div>
   </div>
