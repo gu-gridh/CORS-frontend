@@ -112,7 +112,8 @@ const option = computed(() => ({
     position,
     min: 1,
     max: MAX_DAY,
-    axisTick: { customValues: DAY_TICKS },
+    axisLine: { show: false },
+    axisTick: { show: false },
     axisLabel: {
       customValues: DAY_TICKS,
       formatter: (value) => (value === 1 ? 'Day 1' : value),
