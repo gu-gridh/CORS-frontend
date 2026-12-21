@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { LineChart, ScatterChart } from 'echarts/charts'
@@ -23,7 +23,13 @@ const DAY_TICKS = [1, ...Array.from({ length: MAX_DAY / 5 }, (_, i) => (i + 1) *
 
 const GRID_TOP = 80
 const GRID_BOTTOM = 40
+const GRID_LEFT = 20
+const GRID_RIGHT = 40
 const MIN_ROW_HEIGHT = 90
+const LINE_TOP = 28
+const LANE_HEIGHT = 34
+const LABEL_FONT = '11px "Source Sans 3"'
+const LABEL_GAP = 10
 
 const LINE_COLOR = '#CFE3F7'
 const markers = {
@@ -34,17 +40,73 @@ const markers = {
 }
 
 const chart = ref(null)
-const zoomRange = ref([1, MAX_DAY])
+const zoom = ref([0, 100])
+
+const zoomRange = computed(() => zoom.value.map((p) => Math.round(1 + (p / 100) * (MAX_DAY - 1))))
 
 function onZoom() {
   const { start, end } = chart.value.getOption().dataZoom[0]
-  const toDay = (percent) => Math.round(1 + (percent / 100) * (MAX_DAY - 1))
-  zoomRange.value = [toDay(start), toDay(end)]
+  zoom.value = [start, end]
 }
+
+const timelineBox = ref(null)
+const chartBox = ref(null)
+const size = ref({ width: 0, viewHeight: 0 })
+let observer
+onMounted(() => {
+  observer = new ResizeObserver(() => {
+    size.value = {
+      width: chartBox.value.clientWidth,
+      viewHeight: timelineBox.value.clientHeight,
+    }
+  })
+  observer.observe(timelineBox.value)
+  observer.observe(chartBox.value)
+})
+onBeforeUnmount(() => observer.disconnect())
+
+const measure = document.createElement('canvas').getContext('2d')
+measure.font = LABEL_FONT
+const labelWidth = (text) => measure.measureText(text).width
+
+function assignLanes([first, last]) {
+  const pxPerDay = (size.value.width - GRID_LEFT - GRID_RIGHT) / (last - first)
+  const result = {}
+  for (const s of props.surveys) {
+    const laneEnds = []
+    const visible = s.events.filter((e) => e.day >= first && e.day <= last)
+    for (const e of visible.sort((a, b) => a.day - b.day)) {
+      const x = e.day * pxPerDay - 8
+      let lane = laneEnds.findIndex((end) => end <= x)
+      if (lane === -1) lane = laneEnds.length
+      laneEnds[lane] = x + 8 + labelWidth(e.label) + LABEL_GAP
+      result[e.id] = lane
+    }
+  }
+  return result
+}
+
+const lanes = computed(() => assignLanes(zoomRange.value))
+
+const sum = (list) => list.reduce((a, b) => a + b, 0)
+
+const rowHeights = computed(() => {
+  const natural = props.surveys.map((s) => {
+    const maxLane = Math.max(0, ...s.events.map((e) => lanes.value[e.id] ?? 0))
+    return Math.max(MIN_ROW_HEIGHT, LINE_TOP + maxLane * LANE_HEIGHT + 40)
+  })
+  const spare = size.value.viewHeight - GRID_TOP - GRID_BOTTOM - sum(natural)
+  return natural.map((h) => h + Math.max(0, spare) / (natural.length || 1))
+})
+
+const rowsHeight = computed(() => sum(rowHeights.value))
+
+const rowY = (row, px) => sum(rowHeights.value.slice(0, row)) + px
 
 const option = computed(() => ({
   textStyle: { fontFamily: "'Source Sans 3', sans-serif" },
-  grid: { top: GRID_TOP, left: 20, right: 40, bottom: GRID_BOTTOM },
+  animationDurationUpdate: 0,
+  grid: { top: GRID_TOP, left: GRID_LEFT, right: GRID_RIGHT, bottom: GRID_BOTTOM },
   xAxis: ['top', 'bottom'].map((position) => ({
     type: 'value',
     position,
@@ -59,18 +121,16 @@ const option = computed(() => ({
       fontSize: 10,
     },
   })),
-  yAxis: {
-    type: 'category',
-    data: props.surveys.map((s) => s.id),
-    inverse: true,
-    show: false,
-  },
+  yAxis: { type: 'value', min: 0, max: rowsHeight.value, inverse: true, show: false },
   dataZoom: [
     {
       type: 'slider',
       xAxisIndex: [0, 1],
+      filterMode: 'none',
+      start: zoom.value[0],
+      end: zoom.value[1],
       top: 28,
-      right: 40,
+      right: GRID_RIGHT,
       width: 300,
       height: 14,
       showDetail: false,
@@ -83,14 +143,20 @@ const option = computed(() => ({
       handleSize: '120%',
       handleStyle: { color: '#ffffff', borderColor: '#cbd5e1' },
     },
-    { type: 'inside', xAxisIndex: [0, 1] },
+    {
+      type: 'inside',
+      xAxisIndex: [0, 1],
+      filterMode: 'none',
+      start: zoom.value[0],
+      end: zoom.value[1],
+    },
   ],
   series: [
-    ...props.surveys.map((s) => ({
+    ...props.surveys.map((s, row) => ({
       type: 'line',
       data: [
-        [1, s.id],
-        [s.fieldDays, s.id],
+        [1, rowY(row, LINE_TOP)],
+        [s.fieldDays, rowY(row, LINE_TOP)],
       ],
       symbol: 'none',
       silent: true,
@@ -110,10 +176,14 @@ const option = computed(() => ({
         color: marker.color,
         fontSize: 11,
       },
-      data: props.surveys.flatMap((s) =>
+      data: props.surveys.flatMap((s, row) =>
         s.events
           .filter((e) => e.type === type)
-          .map((e) => ({ id: e.id, label: e.label, value: [e.day, s.id] })),
+          .map((e) => ({
+            id: e.id,
+            label: e.label,
+            value: [e.day, rowY(row, LINE_TOP + (lanes.value[e.id] ?? 0) * LANE_HEIGHT)],
+          })),
       ),
     })),
   ],
@@ -125,15 +195,19 @@ function onClick(params) {
 </script>
 
 <template>
-  <div class="timeline">
+  <div ref="timelineBox" class="timeline">
     <div class="content" :style="{
-      '--rows': surveys.length || 1,
       '--grid-top': `${GRID_TOP}px`,
       '--grid-bottom': `${GRID_BOTTOM}px`,
-      '--min-row-height': `${MIN_ROW_HEIGHT}px`,
+      '--grid-right': `${GRID_RIGHT}px`,
+      '--rows-height': `${rowsHeight}px`,
     }">
+      <div class="row-backgrounds">
+        <div v-for="(height, i) in rowHeights" :key="i" :style="{ height: `${height}px` }" />
+      </div>
+
       <ul class="surveys">
-        <li v-for="survey in surveys" :key="survey.id" class="survey">
+        <li v-for="(survey, i) in surveys" :key="survey.id" class="survey" :style="{ height: `${rowHeights[i]}px` }">
           <span class="tag" :style="{ background: survey.color }">{{ survey.tag }}</span>
           <button class="info" :aria-label="`About ${survey.name}`" @click="emit('select-survey', survey.id)">
             i
@@ -143,12 +217,12 @@ function onClick(params) {
         </li>
       </ul>
 
-      <div class="chart">
+      <div ref="chartBox" class="chart">
         <div class="zoom-labels">
           <span>Day {{ zoomRange[0] }}</span>
           <span>Day {{ zoomRange[1] }}</span>
         </div>
-        <VChart ref="chart" :option="option" autoresize @click="onClick" @datazoom="onZoom" />
+        <VChart v-if="size.width" ref="chart" :option="option" autoresize @click="onClick" @datazoom="onZoom" />
       </div>
     </div>
   </div>
@@ -163,18 +237,33 @@ function onClick(params) {
 }
 
 .content {
-  --shade: rgb(245, 251, 255);
+  --frame: #3fa9f514;
+  --row-alt: #ffffff8c;
+  position: relative;
   display: flex;
-  height: max(100%, var(--grid-top) + var(--grid-bottom) + var(--rows) * var(--min-row-height));
-  background:
-    linear-gradient(var(--shade), var(--shade)) top / 100% var(--grid-top) no-repeat,
-    linear-gradient(var(--shade), var(--shade)) bottom / 100% var(--grid-bottom) no-repeat,
-    linear-gradient(transparent 50%, var(--shade) 50%) 0 var(--grid-top) / 100% calc((100% - var(--grid-top) - var(--grid-bottom)) / var(--rows) * 2) repeat-y,
-    var(--color-bg);
+  height: calc(var(--grid-top) + var(--rows-height) + var(--grid-bottom));
+  padding: 0 24px;
+  background: var(--frame);
+}
+
+.row-backgrounds {
+  position: absolute;
+  top: var(--grid-top);
+  right: 24px;
+  left: 24px;
+}
+
+.row-backgrounds>div {
+  background: var(--color-bg);
+}
+
+.row-backgrounds>div:nth-child(even) {
+  background: var(--row-alt);
 }
 
 /* Survey list */
 .surveys {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 310px;
@@ -184,11 +273,11 @@ function onClick(params) {
 }
 
 .survey {
-  flex: 1;
   display: grid;
   grid-template-columns: 1fr auto;
-  align-content: center;
+  align-content: start;
   align-items: center;
+  padding-top: 16px;
   row-gap: var(--space-1);
 }
 
@@ -244,7 +333,7 @@ function onClick(params) {
 .zoom-labels {
   position: absolute;
   top: 8px;
-  right: 40px;
+  right: var(--grid-right);
   z-index: 1;
   display: flex;
   justify-content: space-between;
