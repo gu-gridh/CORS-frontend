@@ -11,15 +11,15 @@ const emit = defineEmits(['close'])
 
 <style scoped>
 .panel {
-  position: fixed;
-  top: var(--space-4);
-  right: var(--space-4);
+  position: absolute;
+  top: 90px;
+  right: 50px;
   z-index: 10;
   width: 440px;
   padding: var(--space-4);
   background: var(--color-bg);
   border-radius: 12px;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.12);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.2);
 }
 
 .close {

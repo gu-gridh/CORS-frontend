@@ -47,6 +47,7 @@ import logo from './assets/logo.png'
 }
 
 .home {
+  position: relative;
   flex: 1;
   display: flex;
   min-height: 0;
