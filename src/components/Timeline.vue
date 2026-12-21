@@ -179,6 +179,8 @@ const option = computed(() => ({
       symbol: `image://${marker.icon}`,
       symbolSize: marker.size,
       itemStyle: { opacity: 1 },
+      emphasis: { scale: 1.2 },
+      stateAnimation: { duration: 250, easing: 'backOut' },
       label: {
         show: true,
         position: 'bottom',
